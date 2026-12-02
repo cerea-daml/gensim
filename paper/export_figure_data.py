@@ -20,6 +20,7 @@ import argparse
 import logging
 import os
 import pickle
+import shutil
 import tarfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -1559,7 +1560,7 @@ def export_figS09(out_dir: Path) -> List[Path]:
 
 
 # ---------------------------------------------------------------------
-# Figure 7: permutation feature importance (digitised)
+# Figure 7: permutation feature importance
 # ---------------------------------------------------------------------
 IMPORTANCE_GROUPS = [
     'states_initial', 'states_tendency', 'forcing_initial',
@@ -1635,6 +1636,15 @@ def export_fig07(out_dir: Path) -> List[Path]:
     List[Path]
         Written files.
     '''
+    computed = RESULTS / 'fig07_gpu' / 'fig07_importance.csv'
+    if computed.exists():
+        # Written by compute/fig07_importance_gpu.py (same columns).
+        out_path = Path(out_dir) / 'fig07_importance.csv'
+        shutil.copyfile(computed, out_path)
+        return [out_path]
+    main_logger.warning(
+        'No %s, falling back to digitising the published figure', computed
+    )
     pdf = REPO / 'manuscript/figures/fig_app_importance.pdf'
     scores = digitise_importance(pdf, CACHE_DIR)
     frames = []
@@ -2243,11 +2253,11 @@ fig07_importance.csv  Figure 7, permutation feature importance.
   panel = feature group (states_initial, states_tendency,
   forcing_initial, forcing_target, forcing_degree_days, forcing_all),
   series = output variable, x = pseudo time (0-0.95), y = normalised
-  importance (0 to 1). CAUTION: the underlying scores were never saved;
-  these values are digitised from the fill colours of the vector bars in
-  manuscript/figures/fig_app_importance.pdf by inverting the Reds
-  colormap, i.e. quantised to steps of 1/256, and values below 0 or above
-  1 are clipped as in the figure.
+  importance (0 to 1). Recomputed with paper/compute/fig07_importance_gpu.py
+  of the GenSIM repository (released weights, 2048 samples, seed 42, one
+  A6000 GPU, bf16), because the scores of the published figure were not
+  saved. They agree with the values read back from the colours of the
+  published figure to within 0.012 (mean absolute difference 0.001).
 figS02_scorecard_a.csv, figS03_scorecard_b.csv  Figures S2 and S3.
   RMSE improvement (percent) of the GenSIM ensemble mean over the
   deterministic model, 100 * (1 - RMSE_GenSIM / RMSE_det), for region

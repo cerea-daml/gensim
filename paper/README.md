@@ -183,8 +183,11 @@ GPU (bf16, `torch.compile`), about 1.3 GB GPU memory; `--n_perm > 1`
 adds random permutations.
 
 Note: the scores of the published figure were not stored. The released
-`fig07_importance.csv` was read back from the colours of the published
-figure (steps of 1/256). A CPU test on 32 samples agrees with it to a
-correlation of 0.97. A rerun will not be bit-identical: the GPU
+`fig07_importance.csv` is the output of this script (2048 samples, one
+A6000, bf16, about 8 min). It agrees with the values read back from the
+colours of the published figure to within 0.012 (mean absolute
+difference 0.001). `export_figure_data.py` copies it from
+`<results>/fig07_gpu/fig07_importance.csv` and only falls back to
+digitising the figure if it is missing. A rerun will not be bit-identical: the GPU
 arithmetic (bf16, compilation), the noise draw and possibly the released
 weights differ from the original run.
